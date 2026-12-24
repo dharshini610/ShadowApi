@@ -1,0 +1,25 @@
+# Frontend
+node_modules/
+dist/
+
+# Backend
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Testing
+coverage/
+.pytest_cache/
+
+# Operating system
+.DS_Store
+Thumbs.db
