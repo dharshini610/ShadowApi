@@ -1,0 +1,153 @@
+/* ========================================
+   1. SKELETON CONTAINER
+   ======================================== */
+
+.monitor-skeleton {
+  margin-top: 24px;
+  background: #111827;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+
+/* ========================================
+   2. HEADER
+   ======================================== */
+
+.skeleton-header {
+  padding: 24px;
+  border-bottom: 1px solid #334155;
+}
+
+.skeleton-header h2 {
+  margin: 0 0 8px;
+  color: #f1f5f9;
+  font-size: 18px;
+}
+
+.skeleton-header p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+
+/* ========================================
+   3. SKELETON ROWS
+   ======================================== */
+
+.skeleton-body {
+  overflow-x: auto;
+}
+
+.skeleton-row {
+  display: grid;
+  grid-template-columns:
+    minmax(180px, 2fr)
+    minmax(90px, 1fr)
+    minmax(70px, 0.8fr)
+    minmax(90px, 1fr)
+    minmax(120px, 1fr);
+
+  align-items: center;
+  gap: 20px;
+  min-width: 720px;
+  padding: 24px;
+  border-bottom: 1px solid #334155;
+}
+
+.skeleton-row:last-child {
+  border-bottom: none;
+}
+
+
+/* ========================================
+   4. SHIMMER ANIMATION
+   ======================================== */
+
+.monitor-skeleton .skeleton {
+  background: linear-gradient(
+    100deg,
+    #1e293b 25%,
+    #334155 50%,
+    #1e293b 75%
+  );
+
+  background-size: 200% 100%;
+  border-radius: 6px;
+
+  animation: monitor-shimmer 1.6s infinite linear;
+}
+
+@keyframes monitor-shimmer {
+
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+
+}
+
+
+/* ========================================
+   5. PLACEHOLDER DIMENSIONS
+   ======================================== */
+
+.skeleton-details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skeleton-name {
+  width: 65%;
+  height: 14px;
+}
+
+.skeleton-url {
+  width: 90%;
+  height: 10px;
+}
+
+.skeleton-status {
+  width: 75px;
+  height: 26px;
+  border-radius: 20px !important;
+}
+
+.skeleton-latency {
+  width: 45px;
+  height: 12px;
+}
+
+.skeleton-date {
+  width: 80px;
+  height: 12px;
+}
+
+.skeleton-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.skeleton-button {
+  width: 50px;
+  height: 32px;
+}
+
+
+/* ========================================
+   6. ACCESSIBILITY
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .monitor-skeleton .skeleton {
+    animation: none;
+  }
+
+}

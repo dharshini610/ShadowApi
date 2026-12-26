@@ -1,0 +1,61 @@
+.error-state {
+  margin-top: 24px;
+  padding: 48px 24px;
+  background: #111827;
+  border: 1px solid #334155;
+  border-radius: 12px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.error-state-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #450a0a;
+  color: #f87171;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.error-state h2 {
+  margin: 0;
+  color: #f1f5f9;
+  font-size: 20px;
+}
+
+.error-state p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 420px;
+}
+
+.error-state .retry-btn {
+  padding: 10px 24px;
+  background: #6366f1;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.error-state .retry-btn:hover {
+  background: #4f46e5;
+}
+
+.error-state .retry-btn:focus-visible {
+  outline: 2px solid #818cf8;
+  outline-offset: 4px;
+}

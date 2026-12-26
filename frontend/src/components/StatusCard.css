@@ -1,0 +1,45 @@
+/* Status card loading placeholder */
+
+.status-card-skeleton {
+  width: 48px;
+  height: 32px;
+  margin-top: 12px;
+  border-radius: 6px;
+
+  background: linear-gradient(
+    100deg,
+    #1e293b 25%,
+    #334155 50%,
+    #1e293b 75%
+  );
+
+  background-size: 200% 100%;
+
+  animation: status-card-shimmer 1.6s infinite linear;
+}
+
+
+/* Shimmer animation */
+
+@keyframes status-card-shimmer {
+
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+
+}
+
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .status-card-skeleton {
+    animation: none;
+  }
+
+}
