@@ -2,7 +2,7 @@
 interface ApiFormProps {
   apiName: string
   apiUrl: string
-  editingId: number | null
+  editingId: string | null
   nameError: string
   urlError: string
   setApiName: (value: string) => void

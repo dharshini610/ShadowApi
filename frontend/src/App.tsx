@@ -1,6 +1,7 @@
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Toaster, toast } from 'sonner'
+
 import './App.css'
 
 // Import reusable components
@@ -11,41 +12,95 @@ import Sidebar from './components/Sidebar'
 import Navbar from './components/Navbar'
 import DeleteConfirmationModal from './components/DeleteConfirmationModal'
 
+// Import API services
+import {
+  getMonitors,
+  createMonitor,
+  updateMonitor,
+  deleteMonitor
+} from './services/monitorService'
+
 // Import shared TypeScript interface
 import type { ApiMonitor } from './types/api'
 
+
 function App() {
 
-  // 1. API state management
-  const [apis, setApis] = useState<ApiMonitor[]>([
-    {
-      id: 1,
-      name: 'Payment API',
-      url: 'https://example.com/payment',
-      status: 'Online'
-    },
-    {
-      id: 2,
-      name: 'User API',
-      url: 'https://example.com/users',
-      status: 'Offline'
-    }
-  ])
+  // ========================================
+  // 1. API STATE MANAGEMENT
+  // ========================================
 
-  // 2. Input field and editing states
+  const [apis, setApis] = useState<ApiMonitor[]>([])
+
+
+  // ========================================
+  // 2. FORM AND EDITING STATES
+  // ========================================
+
   const [apiName, setApiName] = useState<string>('')
   const [apiUrl, setApiUrl] = useState<string>('')
-  const [editingId, setEditingId] = useState<number | null>(null)
 
-  // Delete confirmation modal state
+  const [editingId, setEditingId] =
+    useState<string | null>(null)
+
   const [selectedApi, setSelectedApi] =
     useState<ApiMonitor | null>(null)
 
-  // 3. Validation error states
+
+  // ========================================
+  // 3. VALIDATION ERROR STATES
+  // ========================================
+
   const [nameError, setNameError] = useState<string>('')
   const [urlError, setUrlError] = useState<string>('')
 
-  // 4. Calculate dashboard counts
+
+  // ========================================
+  // 4. RETRIEVE API MONITORS FROM BACKEND
+  // ========================================
+
+  useEffect(() => {
+
+    let ignore = false
+
+    async function loadMonitors() {
+
+      try {
+
+        const data = await getMonitors()
+
+        if (!ignore) {
+          setApis(data)
+        }
+
+      } catch (error) {
+
+        if (!ignore) {
+
+          console.error('Failed to load monitors:', error)
+
+          toast.error('Unable to load API monitors', {
+            description: 'Please check the backend connection.'
+          })
+
+        }
+      }
+    }
+
+    loadMonitors()
+
+    // Cleanup when component unmounts
+    return () => {
+      ignore = true
+    }
+
+  }, [])
+
+
+  // ========================================
+  // 5. DASHBOARD STATUS COUNTS
+  // ========================================
+
   const totalApis = apis.length
 
   const onlineApis = apis.filter(
@@ -60,8 +115,13 @@ function App() {
     api => api.status === 'Pending'
   ).length
 
-  // 5. CREATE and UPDATE operations
-  function addApi() {
+
+  // ========================================
+  // 6. CREATE AND UPDATE OPERATIONS
+  // FASTAPI + MONGODB
+  // ========================================
+
+  async function addApi() {
 
     const name = apiName.trim()
     const url = apiUrl.trim()
@@ -69,22 +129,39 @@ function App() {
     let nameMessage = ''
     let urlMessage = ''
 
+
+    // ----------------------------------------
     // Validate API name
+    // ----------------------------------------
+
     const urlPattern =
       /https?:\/\/|www\.|[a-z0-9-]+\.[a-z]{2,}(?:[/:?#\s]|$)/i
 
     if (!name) {
+
       nameMessage = 'Please enter an API name'
+
     } else if (urlPattern.test(name)) {
+
       nameMessage = 'Please enter a valid API name, not a URL'
+
     } else if (name.length < 3 || name.length > 100) {
+
       nameMessage = 'API name must contain 3 to 100 characters'
+
     }
 
+
+    // ----------------------------------------
     // Validate API URL
+    // ----------------------------------------
+
     if (!url) {
+
       urlMessage = 'Please enter an API URL'
+
     } else {
+
       try {
 
         if (!/^https?:\/\//i.test(url)) {
@@ -98,9 +175,12 @@ function App() {
         }
 
       } catch {
+
         urlMessage = 'Please enter a valid HTTP or HTTPS URL'
+
       }
     }
+
 
     // Update validation error states
     setNameError(nameMessage)
@@ -111,55 +191,105 @@ function App() {
       return
     }
 
-    // UPDATE existing API
+
+    // ========================================
+    // UPDATE EXISTING API - PUT
+    // ========================================
+
     if (editingId !== null) {
 
-      setApis(previous =>
-        previous.map(api =>
-          api.id === editingId
-            ? {
-                ...api,
-                name: name,
-                url: url,
-                status: api.url === url
-                  ? api.status
-                  : 'Pending'
-              }
-            : api
-        )
-      )
+      try {
 
-      // UPDATE notification - Blue
-      toast.info('API updated successfully', {
-        description: `${name} configuration has been updated.`
-      })
+        // Send PUT request to backend
+        const updatedApi = await updateMonitor(
+          editingId,
+          {
+            name: name,
+            url: url
+          }
+        )
+
+        // Replace existing record using backend response
+        setApis(previous =>
+          previous.map(api =>
+            api.id === updatedApi.id
+              ? updatedApi
+              : api
+          )
+        )
+
+        // UPDATE notification - Blue
+        toast.info('API updated successfully', {
+          description:
+            `${updatedApi.name} configuration has been updated.`
+        })
+
+      } catch (error) {
+
+        console.error('Failed to update API:', error)
+
+        toast.error('API update failed', {
+          description:
+            'Unable to update the API. Please try again.'
+        })
+
+        // Preserve form values if update fails
+        return
+
+      }
 
     } else {
 
-      // CREATE new API
-      const newApi: ApiMonitor = {
-        id: Date.now(),
-        name: name,
-        url: url,
-        status: 'Pending'
+
+      // ========================================
+      // CREATE NEW API - POST
+      // ========================================
+
+      try {
+
+        // Send POST request to backend
+        const newApi = await createMonitor({
+          name: name,
+          url: url
+        })
+
+        // Add database response to React state
+        setApis(previous => [...previous, newApi])
+
+        // CREATE notification - Green
+        toast.success('API registered successfully', {
+          description:
+            `${newApi.name} has been added to your workspace.`
+        })
+
+      } catch (error) {
+
+        console.error('Failed to register API:', error)
+
+        toast.error('API registration failed', {
+          description:
+            'Unable to save the API. Please try again.'
+        })
+
+        // Preserve form values if registration fails
+        return
+
       }
-
-      // Add new API to state
-      setApis(previous => [...previous, newApi])
-
-      // CREATE notification - Green
-      toast.success('API registered successfully', {
-        description: `${name} has been added to your workspace.`
-      })
     }
 
     // Reset form after successful operation
     cancelEdit()
+
   }
 
-  // 6. EDIT operation
+
+  // ========================================
+  // 7. EDIT OPERATION
+  // ========================================
+
   function editApi(api: ApiMonitor) {
 
+    // Populate existing API details
     setEditingId(api.id)
     setApiName(api.name)
     setApiUrl(api.url)
@@ -167,9 +297,14 @@ function App() {
     // Clear previous validation errors
     setNameError('')
     setUrlError('')
+
   }
 
-  // 7. Cancel editing and reset form
+
+  // ========================================
+  // 8. CANCEL EDIT AND RESET FORM
+  // ========================================
+
   function cancelEdit() {
 
     setEditingId(null)
@@ -179,81 +314,129 @@ function App() {
     // Clear validation errors
     setNameError('')
     setUrlError('')
+
   }
 
-  // 8. Actual DELETE operation
-  function deleteApi(id: number) {
 
-    // Find the API to delete
-    const apiToDelete = apis.find(api => api.id === id)
+  // ========================================
+  // 9. DELETE OPERATION - FASTAPI + MONGODB
+  // ========================================
+
+  async function deleteApi(id: string): Promise<boolean> {
+
+    // Find the selected API
+    const apiToDelete = apis.find(
+      api => api.id === id
+    )
 
     // Stop if the API does not exist
     if (!apiToDelete) {
-      return
+      return false
     }
 
-    // Remove the selected API
-    setApis(previous =>
-      previous.filter(api => api.id !== id)
-    )
+    try {
 
-    // Reset form if the edited API is deleted
-    if (editingId === id) {
-      cancelEdit()
-    }
+      // Send DELETE request to backend
+      await deleteMonitor(id)
 
-    // DELETE notification - Red
-    toast.success('API deleted successfully', {
-      description: `${apiToDelete.name} has been removed from your workspace.`,
+      // Remove API from React state after backend success
+      setApis(previous =>
+        previous.filter(api => api.id !== id)
+      )
 
-      className: 'delete-toast',
-
-      style: {
-        background: '#450a0a',
-        color: '#fca5a5',
-        border: '1px solid #991b1b'
+      // Reset form if the deleted API is being edited
+      if (editingId === id) {
+        cancelEdit()
       }
-    })
+
+      // DELETE notification - Red
+      toast.success('API deleted successfully', {
+
+        description:
+          `${apiToDelete.name} has been removed from your workspace.`,
+
+        className: 'delete-toast',
+
+        style: {
+          background: '#450a0a',
+          color: '#fca5a5',
+          border: '1px solid #991b1b'
+        }
+
+      })
+
+      return true
+
+    } catch (error) {
+
+      console.error('Failed to delete API:', error)
+
+      toast.error('API deletion failed', {
+        description:
+          'Unable to delete the API. Please try again.'
+      })
+
+      return false
+
+    }
   }
 
+
   // ========================================
-  // 9. DELETE CONFIRMATION MODAL OPERATIONS
+  // 10. DELETE CONFIRMATION MODAL
   // ========================================
 
   // Open confirmation modal
-  function requestDelete(id: number) {
+  function requestDelete(id: string) {
 
-    const api = apis.find(api => api.id === id)
+    const api = apis.find(
+      api => api.id === id
+    )
 
     if (api) {
       setSelectedApi(api)
     }
+
   }
 
-  // Cancel deletion and close modal
+
+  // Cancel deletion
   function cancelDelete() {
 
     setSelectedApi(null)
+
   }
 
+
   // Confirm deletion
-  function confirmDelete() {
+  async function confirmDelete() {
 
     if (!selectedApi) {
       return
     }
 
-    // Execute actual deletion
-    deleteApi(selectedApi.id)
+    const isDeleted = await deleteApi(
+      selectedApi.id
+    )
 
-    // Close confirmation modal
-    setSelectedApi(null)
+    // Close modal only after successful deletion
+    if (isDeleted) {
+      setSelectedApi(null)
+    }
+
   }
 
-  // 10. User interface
+
+  // ========================================
+  // 11. USER INTERFACE
+  // ========================================
+
   return (
+
     <>
+
       {/* Global toast notification configuration */}
+
       <Toaster
         position="top-right"
         theme="dark"
@@ -262,27 +445,40 @@ function App() {
         duration={4000}
       />
 
+
       <div className="app-layout">
 
         {/* Sidebar */}
+
         <Sidebar />
 
+
         {/* Main content */}
+
         <main className="main-content">
 
           {/* Navbar */}
+
           <Navbar />
+
 
           <div className="dashboard-content">
 
             {/* Dashboard heading */}
+
             <div className="dashboard-heading">
+
               <h1>Overview</h1>
+
               <p>Intelligent API Monitoring Platform</p>
+
               <p>Monitor. Detect. Diagnose.</p>
+
             </div>
 
-            {/* Dashboard cards */}
+
+            {/* Dashboard status cards */}
+
             <div className="status-grid">
 
               <StatusCard
@@ -307,8 +503,11 @@ function App() {
 
             </div>
 
-            {/* API registration form */}
+
+            {/* API registration and editing form */}
+
             <ApiForm
+
               apiName={apiName}
               apiUrl={apiUrl}
               editingId={editingId}
@@ -328,13 +527,18 @@ function App() {
 
               addApi={addApi}
               cancelEdit={cancelEdit}
+
             />
 
+
             {/* Registered API listing */}
+
             <ApiList
+
               apis={apis}
               editApi={editApi}
               deleteApi={requestDelete}
+
             />
 
           </div>
@@ -343,17 +547,25 @@ function App() {
 
       </div>
 
+
       {/* Delete confirmation modal */}
+
       {selectedApi && (
+
         <DeleteConfirmationModal
+
           api={selectedApi}
           onConfirm={confirmDelete}
           onCancel={cancelDelete}
+
         />
+
       )}
 
     </>
+
   )
+
 }
 
 export default App

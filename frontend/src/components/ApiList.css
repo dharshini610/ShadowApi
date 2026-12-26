@@ -1,0 +1,386 @@
+/* ========================================
+   SHADOWAPI - API MONITORS TABLE
+   ======================================== */
+
+/* 1. Main container */
+
+.api-list {
+  width: 100%;
+  min-width: 0;
+  margin-top: 24px;
+  background: var(--surface, #111827);
+  border: 1px solid var(--border, #334155);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+/* 2. Table header */
+
+.api-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px;
+  border-bottom: 1px solid var(--border, #334155);
+}
+
+.api-list-header h2 {
+  margin: 0 0 6px;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--text-primary, #f1f5f9);
+}
+
+.api-list-header p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary, #94a3b8);
+}
+
+/* 3. API count */
+
+.api-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* 4. Responsive table wrapper */
+
+.api-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #475569 #111827;
+}
+
+.api-table-wrapper::-webkit-scrollbar {
+  height: 6px;
+}
+
+.api-table-wrapper::-webkit-scrollbar-track {
+  background: #111827;
+}
+
+.api-table-wrapper::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 10px;
+}
+
+/* 5. Table structure */
+
+.api-table {
+  width: 100%;
+  min-width: 780px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+/* 6. Table column headings */
+
+.api-table thead {
+  background: #0f172a;
+}
+
+.api-table th {
+  padding: 16px 24px;
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom: 1px solid #334155;
+}
+
+/* 7. Table rows and cells */
+
+.api-table td {
+  padding: 20px 24px;
+  font-size: 14px;
+  color: var(--text-primary, #f1f5f9);
+  vertical-align: middle;
+  border-bottom: 1px solid #253044;
+}
+
+.api-table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.api-table tbody tr:hover {
+  background: #1a2436;
+}
+
+.api-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* 8. API name and endpoint */
+
+.api-details {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 180px;
+  max-width: 320px;
+}
+
+.api-name {
+  color: #f1f5f9;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.api-url {
+  color: #94a3b8;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* 9. Common status badge */
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Online status */
+
+.status-online {
+  background: rgba(34, 197, 94, 0.1);
+  color: #4ade80;
+  border-color: rgba(34, 197, 94, 0.2);
+}
+
+/* Offline status */
+
+.status-offline {
+  background: rgba(239, 68, 68, 0.1);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.2);
+}
+
+/* Pending status */
+
+.status-pending {
+  background: rgba(245, 158, 11, 0.1);
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.2);
+}
+
+/* 10. Monitoring placeholders */
+
+.api-table .api-placeholder {
+  color: #94a3b8;
+  font-size: 13px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 11. Action buttons */
+
+.api-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.api-list .api-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 7px 13px;
+  margin: 0;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+/* Edit button */
+
+.api-list .api-actions .api-edit-btn {
+  background: rgba(99, 102, 241, 0.1);
+  color: #a5b4fc;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+}
+
+.api-list .api-actions .api-edit-btn:hover {
+  background: rgba(99, 102, 241, 0.2);
+  border-color: #6366f1;
+  color: #c7d2fe;
+}
+
+/* Delete button */
+
+.api-list .api-actions .api-delete-btn {
+  background: rgba(239, 68, 68, 0.08);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+.api-list .api-actions .api-delete-btn:hover {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: #ef4444;
+  color: #fca5a5;
+}
+
+/* Keyboard accessibility */
+
+.api-list .api-actions button:focus-visible {
+  outline: 2px solid #818cf8;
+  outline-offset: 3px;
+}
+
+.api-list .api-actions .api-delete-btn:focus-visible {
+  outline-color: #f87171;
+}
+
+.api-list .api-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 12. Empty state */
+
+.api-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  padding: 40px 24px;
+  text-align: center;
+}
+
+.api-empty-state h3 {
+  margin: 0 0 10px;
+  color: #e2e8f0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.api-empty-state p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* 13. Table footer */
+
+.api-list-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  background: #0f172a;
+  border-top: 1px solid #334155;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+/* 14. Responsive design */
+
+@media (max-width: 1100px) {
+  .api-table th,
+  .api-table td {
+    padding: 16px 18px;
+  }
+
+  .api-list-header {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .api-list {
+    margin-top: 20px;
+    border-radius: 12px;
+  }
+
+  .api-list-header {
+    padding: 18px;
+  }
+
+  .api-list-header h2 {
+    font-size: 17px;
+  }
+
+  .api-list-header p {
+    font-size: 12px;
+  }
+
+  .api-list-footer {
+    padding: 14px 18px;
+  }
+
+  .api-table th,
+  .api-table td {
+    padding: 14px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .api-list-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .api-count {
+    align-self: flex-start;
+  }
+
+  .api-empty-state {
+    min-height: 180px;
+    padding: 24px 16px;
+  }
+
+  .api-list-footer {
+    font-size: 11px;
+  }
+}
+
+/* 15. Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .api-table tbody tr,
+  .api-list .api-actions button {
+    transition: none;
+  }
+}
